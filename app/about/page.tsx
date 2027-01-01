@@ -44,9 +44,13 @@ export default function AboutPage() {
           </p>
         </section>
 
-        <section className="rounded-xl border border-[#EFE5CE] bg-[#FFF9EC] p-4 text-sm">
-          <p>
-            <strong>Operator Placeholder:</strong> Replace this line with your legal organization name, location, and editorial contact details before submitting for advertising approval. Contact:{" "}
+        <section className="rounded-xl border border-[#EFE5CE] bg-[#FFF9EC] p-5 text-sm leading-relaxed text-[#252525]">
+          <h2 className="text-lg font-extrabold text-[#252525]">Who Runs {siteConfig.name}</h2>
+          <p className="mt-2">
+            {siteConfig.name} is founded and maintained by <strong>Shrey Mistry</strong>, based in <strong>India</strong>. It was built to give students, families, and everyday users fast, accurate online calculators that actually explain the math behind the answer—with no sign-ups or hidden paywalls.
+          </p>
+          <p className="mt-2">
+            Questions, formula feedback, or calculator requests? Reach out anytime at{" "}
             <a href={`mailto:${siteConfig.contactEmail}`} className="font-bold underline decoration-[#F5B82E]">
               {siteConfig.contactEmail}
             </a>
