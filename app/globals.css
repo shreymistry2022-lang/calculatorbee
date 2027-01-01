@@ -1,0 +1,315 @@
+@import "tailwindcss";
+
+:root {
+  /* Official CalculatorBee Brand Identity Palette */
+  --color-bee-yellow: #F5B82E;
+  --color-bee-yellow-hover: #E5A61E;
+  --color-bee-yellow-soft: #FEF3C7;
+  --color-charcoal: #252525;
+  --color-cream: #FFF9EC;
+  --color-cream-deep: #FBF1DA;
+  --color-grey: #777777;
+  --color-border-warm: #EFE5CE;
+  --color-border-subtle: #E7DEC9;
+  --color-pure-white: #FFFFFF;
+
+  --shadow-card: 0 2px 8px rgba(37, 37, 37, 0.05), 0 1px 2px rgba(37, 37, 37, 0.03);
+  --shadow-card-hover: 0 12px 26px -8px rgba(37, 37, 37, 0.11), 0 4px 10px -4px rgba(37, 37, 37, 0.06);
+  --shadow-btn: 0 1px 3px rgba(37, 37, 37, 0.08);
+  --shadow-btn-hover: 0 6px 16px -4px rgba(245, 184, 46, 0.45);
+}
+
+@theme inline {
+  --color-brand-yellow: var(--color-bee-yellow);
+  --color-brand-charcoal: var(--color-charcoal);
+  --color-surface-cream: var(--color-cream);
+  --color-surface-white: var(--color-pure-white);
+  --color-text-muted: var(--color-grey);
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-plus-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
+}
+
+.font-mono, input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  /* Warm cream hero surface matching CalculatorBee Brand Kit */
+  .bg-retro-grid {
+    background-color: #FFF9EC;
+    background-image:
+      radial-gradient(circle at 88% 28%, rgba(245, 184, 46, 0.16) 0%, transparent 40%),
+      radial-gradient(circle at 8% 72%, rgba(245, 184, 46, 0.14) 0%, transparent 34%),
+      linear-gradient(to right, rgba(37, 37, 37, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(37, 37, 37, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  }
+
+  .bg-retro-grid-subtle {
+    background-color: var(--color-cream);
+  }
+
+  /* Clean white rounded cards on warm cream background */
+  .retro-card {
+    background-color: var(--color-pure-white);
+    border: 1px solid var(--color-border-warm);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  }
+
+  .retro-card-hover:hover {
+    transform: translateY(-2px);
+    border-color: #E2CE9F;
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .retro-card-hover:active {
+    transform: translateY(0px);
+    box-shadow: var(--shadow-card);
+  }
+
+  .retro-panel {
+    background-color: var(--color-pure-white);
+    border: 1px solid var(--color-border-warm);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Friendly tactile buttons with smooth hover sheen */
+  .retro-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    box-shadow: var(--shadow-btn);
+    transition:
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+    cursor: pointer;
+  }
+
+  .retro-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.30) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    transition: transform 420ms ease;
+    pointer-events: none;
+  }
+
+  .retro-btn:hover:not(:disabled)::after {
+    transform: translateX(120%);
+  }
+
+  .retro-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-btn-hover);
+  }
+
+  .retro-btn:active:not(:disabled) {
+    transform: translateY(0.5px);
+    box-shadow: var(--shadow-btn);
+  }
+
+  .retro-btn:focus-visible {
+    outline: 3px solid rgba(245, 184, 46, 0.45);
+    outline-offset: 2px;
+  }
+
+  /* Primary Bee Yellow button */
+  .retro-btn-yellow {
+    background-color: var(--color-bee-yellow);
+    color: var(--color-charcoal);
+    border-color: var(--color-bee-yellow);
+  }
+
+  .retro-btn-yellow:hover:not(:disabled) {
+    background-color: var(--color-bee-yellow-hover);
+    border-color: var(--color-bee-yellow-hover);
+  }
+
+  /* Secondary action button (Charcoal or Bee Yellow depending on context) */
+  .retro-btn-pink {
+    background-color: var(--color-bee-yellow);
+    color: var(--color-charcoal);
+    border-color: var(--color-bee-yellow);
+  }
+
+  .retro-btn-pink:hover:not(:disabled) {
+    background-color: var(--color-bee-yellow-hover);
+    border-color: var(--color-bee-yellow-hover);
+  }
+
+  .retro-btn-white {
+    background-color: var(--color-pure-white);
+    color: var(--color-charcoal);
+    border-color: var(--color-border-subtle);
+  }
+
+  .retro-btn-white:hover:not(:disabled) {
+    background-color: var(--color-cream);
+    border-color: #D9C9A0;
+  }
+
+  .retro-btn-dark {
+    background-color: var(--color-charcoal);
+    color: var(--color-pure-white);
+    border-color: var(--color-charcoal);
+  }
+
+  .retro-btn-dark:hover:not(:disabled) {
+    background-color: #363636;
+  }
+
+  /* Inputs */
+  .retro-input {
+    width: 100%;
+    background-color: var(--color-pure-white);
+    color: var(--color-charcoal);
+    border: 1px solid #DFD5BE;
+    border-radius: 12px;
+    padding: 0.65rem 0.9rem;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: box-shadow 140ms ease, border-color 140ms ease;
+  }
+
+  .retro-input:focus {
+    outline: none;
+    border-color: var(--color-bee-yellow);
+    box-shadow: 0 0 0 3px rgba(245, 184, 46, 0.25);
+  }
+
+  .retro-input-error {
+    border-color: #DC2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+  }
+
+  /* Charcoal digital readout with Bee Yellow numbers */
+  .retro-display {
+    background-color: #252525;
+    color: #F5B82E;
+    border: 1px solid #1C1C1C;
+    border-radius: 14px;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Details disclosure arrow reset */
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Motion utilities */
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes progressSweep {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes resultPulse {
+  0% {
+    transform: scale(0.99);
+    box-shadow: 0 0 0 0 rgba(245, 184, 46, 0.45);
+  }
+  50% {
+    transform: scale(1.006);
+    box-shadow: 0 0 0 4px rgba(245, 184, 46, 0.25);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(245, 184, 46, 0);
+  }
+}
+
+@keyframes beeFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-dropdown-in {
+  animation: dropdownIn 170ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-progress-sweep {
+  animation: progressSweep 460ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-result-pulse {
+  animation: resultPulse 420ms ease;
+}
+
+.animate-bee-float {
+  animation: beeFloat 3.6s ease-in-out infinite;
+}
+
+/* Accessible focus outlines */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-bee-yellow);
+  outline-offset: 2px;
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}
