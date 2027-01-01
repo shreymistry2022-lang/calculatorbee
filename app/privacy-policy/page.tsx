@@ -57,7 +57,7 @@ export default function PrivacyPolicyPage() {
             <a href={`mailto:${siteConfig.contactEmail}`} className="font-bold underline decoration-[#F5B82E]">
               {siteConfig.contactEmail}
             </a>
-            . Replace placeholder contact details before publishing commercially.
+            .
           </p>
         </section>
       </div>
