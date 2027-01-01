@@ -17,7 +17,7 @@ export const siteConfig = {
   locale: "en_US",
   analytics: {
     gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "",
-    gtmId: process.env.NEXT_PUBLIC_GTM_ID || "",
+    gtmId: process.env.NEXT_PUBLIC_GTM_ID || "GTM-W39NTJSR",
     gscVerification: process.env.NEXT_PUBLIC_GSC_VERIFICATION || "",
   },
   ads: {
