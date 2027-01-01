@@ -51,6 +51,18 @@ const TESTS: TestCase[] = [
   { name: "Tip $84.50 @ 15% split 2", id: "tip-calculator", values: { billAmount: "84.50", tipPercent: "15", people: "2" }, expected: "$48.59" },
   { name: "GPA standard 5 courses", id: "gpa-calculator", values: { courses: "A, 3\nA-, 4\nB+, 3\nB, 3\nA, 2" }, expected: "3.58" },
   { name: "Final grade 86→90 w=30%", id: "grade-calculator", values: { currentGrade: "86", desiredGrade: "90", finalWeight: "30" }, expected: "99.3%" },
+
+  // Phase 2
+  { name: "Mortgage $350k/$70k @ 6.5%/30yr + tax/ins", id: "mortgage-calculator", values: { homePrice: "350000", downPayment: "70000", annualRate: "6.5", termYears: "30", annualPropertyTax: "3600", annualInsurance: "1200" }, expected: "$2,169.79" },
+  { name: "SIP 5000/mo @ 12%/10yr", id: "sip-calculator", values: { monthlyInvestment: "5000", expectedReturn: "12", years: "10" }, expected: "$1,161,695.38" },
+  { name: "GST Add 18% on 1000", id: "gst-sales-tax-calculator", values: { mode: "add", amount: "1000", taxRate: "18" }, expected: "$1,180.00" },
+  { name: "GST Remove 20% from 120", id: "gst-sales-tax-calculator", values: { mode: "remove", amount: "120", taxRate: "20" }, expected: "$100.00" },
+  { name: "Concrete 4x3m 10cm +10%", id: "concrete-calculator", values: { unitSystem: "metric", length: "4", width: "3", depth: "10", wastePercent: "10" }, expected: "1.32" },
+  { name: "Paint 4x4x2.5m 1d 1w 2c", id: "paint-calculator", values: { roomLength: "4", roomWidth: "4", wallHeight: "2.5", doors: "1", windows: "1", coats: "2", coveragePerLiter: "10" }, expected: "7.34" },
+  { name: "Flooring 5x4m +10% 2m2/box", id: "flooring-calculator", values: { length: "5", width: "4", wastePercent: "10", boxCoverage: "2" }, expected: "22" },
+  { name: "Ohm's Law 12V 2A -> Power", id: "ohms-law-calculator", values: { voltage: "12", current: "2", resistance: "" }, expected: "24" },
+  { name: "ROI $10k -> $14.5k", id: "roi-calculator", values: { invested: "10000", returned: "14500", years: "2" }, expected: "+45%" },
+  { name: "Working days Jan 2027 - 1 holiday", id: "working-days-calculator", values: { startDate: "2027-01-01", endDate: "2027-01-31", holidays: "1" }, expected: "20" },
 ];
 
 let passed = 0;

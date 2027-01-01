@@ -1212,6 +1212,429 @@ export function runCalculation(
       };
     }
 
+    /* ============ PHASE 2: FINANCIAL, CONSTRUCTION, ENGINEERING, BUSINESS, HEALTH, DATE ============ */
+    case "mortgage-calculator": {
+      const homePrice = num(values.homePrice);
+      const downPayment = num(values.downPayment, 0);
+      const annualRate = num(values.annualRate);
+      const years = num(values.termYears);
+      const annualTax = num(values.annualPropertyTax, 0);
+      const annualIns = num(values.annualInsurance, 0);
+      if (Number.isNaN(homePrice) || homePrice <= 0) return fail("Enter a home price greater than 0.");
+      if (Number.isNaN(downPayment) || downPayment < 0 || downPayment >= homePrice) {
+        return fail("Down payment must be non-negative and less than the home price.");
+      }
+      if (Number.isNaN(annualRate) || annualRate < 0) return fail("Interest rate cannot be negative.");
+      if (Number.isNaN(years) || years <= 0) return fail("Loan term must be greater than 0 years.");
+      const loanAmount = homePrice - downPayment;
+      const n = Math.round(years * 12);
+      const r = annualRate / 100 / 12;
+      const piMonthly =
+        r === 0
+          ? loanAmount / n
+          : (loanAmount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      const taxMonthly = annualTax / 12;
+      const insMonthly = annualIns / 12;
+      const totalMonthly = piMonthly + taxMonthly + insMonthly;
+      const totalInterest = piMonthly * n - loanAmount;
+      const downPct = (downPayment / homePrice) * 100;
+      return {
+        primaryLabel: "Estimated Monthly Mortgage",
+        primaryValue: fmtMoney(totalMonthly, currency, precision),
+        secondaryMetrics: [
+          { label: "Principal & Interest", value: fmtMoney(piMonthly, currency, precision), highlight: true },
+          { label: "Loan amount", value: fmtMoney(loanAmount, currency, 0) },
+          { label: "Down payment (%)", value: `${fmt(downPct, 1)}%` },
+          { label: "Total interest", value: fmtMoney(totalInterest, currency, 0) },
+          { label: "Tax + Insurance / mo", value: fmtMoney(taxMonthly + insMonthly, currency, precision) },
+        ],
+        steps: [
+          { title: "Calculate loan principal", expression: `${fmtMoney(homePrice, currency, 0)} − ${fmtMoney(downPayment, currency, 0)} = ${fmtMoney(loanAmount, currency, 0)}` },
+          { title: "Monthly rate & payment count", expression: `r = ${r.toFixed(6)}, n = ${n} months` },
+          { title: "Principal & Interest payment", expression: `M = ${fmtMoney(piMonthly, currency, precision)} / month` },
+          ...(taxMonthly + insMonthly > 0
+            ? [{ title: "Add property tax & insurance", expression: `${fmtMoney(piMonthly, currency, 2)} + ${fmtMoney(taxMonthly, currency, 2)} + ${fmtMoney(insMonthly, currency, 2)} = ${fmtMoney(totalMonthly, currency, precision)}` }]
+            : []),
+        ],
+        summary: `Borrowing ${fmtMoney(loanAmount, currency, 0)} at ${fmt(annualRate, 2)}% for ${fmt(years, 0)} years gives an estimated ${fmtMoney(totalMonthly, currency, precision)}/month payment.`,
+        breakdownBar: [
+          { label: "Principal", value: loanAmount, color: "charcoal" },
+          { label: "Total Interest", value: Math.max(0, totalInterest), color: "yellow" },
+        ],
+      };
+    }
+
+    case "sip-calculator": {
+      const monthly = num(values.monthlyInvestment);
+      const annualReturn = num(values.expectedReturn);
+      const years = num(values.years);
+      if (Number.isNaN(monthly) || monthly <= 0) return fail("Enter a monthly SIP amount greater than 0.");
+      if (Number.isNaN(annualReturn) || annualReturn < 0) return fail("Expected annual return cannot be negative.");
+      if (Number.isNaN(years) || years <= 0) return fail("Investment duration must be greater than 0 years.");
+      const n = Math.round(years * 12);
+      const i = annualReturn / 100 / 12;
+      // Standard SIP annuity-due formula (invested at start of each month)
+      const fv = i === 0 ? monthly * n : monthly * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+      const invested = monthly * n;
+      const gains = fv - invested;
+      return {
+        primaryLabel: "Estimated Maturity Value",
+        primaryValue: fmtMoney(fv, currency, precision),
+        secondaryMetrics: [
+          { label: "Total invested", value: fmtMoney(invested, currency, 0) },
+          { label: "Estimated wealth gain", value: fmtMoney(gains, currency, 0), highlight: true },
+          { label: "Total monthly installments", value: `${n}` },
+        ],
+        steps: [
+          { title: "Convert annual rate to monthly", expression: `i = ${fmt(annualReturn, 2)}% / 12 / 100 = ${i.toFixed(6)}` },
+          { title: "Calculate total months", expression: `n = ${fmt(years, 1)} × 12 = ${n}` },
+          { title: "Apply SIP annuity-due formula", expression: `FV = P × [((1+i)^n − 1) / i] × (1+i) = ${fmtMoney(fv, currency, precision)}` },
+          { title: "Subtract total invested", expression: `Gain = ${fmtMoney(fv, currency, 0)} − ${fmtMoney(invested, currency, 0)} = ${fmtMoney(gains, currency, 0)}` },
+        ],
+        summary: `Investing ${fmtMoney(monthly, currency, 0)}/month at ${fmt(annualReturn, 1)}% for ${fmt(years, 0)} years yields an estimated ${fmtMoney(fv, currency, precision)} (${fmtMoney(gains, currency, 0)} gain).`,
+        breakdownBar: [
+          { label: "Invested", value: invested, color: "charcoal" },
+          { label: "Est. Returns", value: Math.max(0, gains), color: "yellow" },
+        ],
+      };
+    }
+
+    case "gst-sales-tax-calculator": {
+      const amount = num(values.amount);
+      const rate = num(values.taxRate);
+      const mode = values.mode || "add";
+      if (Number.isNaN(amount) || amount < 0) return fail("Enter a valid non-negative amount.");
+      if (Number.isNaN(rate) || rate < 0) return fail("Tax rate cannot be negative.");
+      if (mode === "add") {
+        const tax = (amount * rate) / 100;
+        const total = amount + tax;
+        return {
+          primaryLabel: "Total Price (Tax Inclusive)",
+          primaryValue: fmtMoney(total, currency, precision),
+          secondaryMetrics: [
+            { label: "Base amount (pre-tax)", value: fmtMoney(amount, currency, precision) },
+            { label: `Tax amount (${fmt(rate, 2)}%)`, value: fmtMoney(tax, currency, precision), highlight: true },
+          ],
+          steps: [
+            { title: "Calculate tax amount", expression: `${fmt(amount, 2)} × (${fmt(rate, 2)} / 100) = ${fmtMoney(tax, currency, precision)}` },
+            { title: "Add tax to base price", expression: `${fmt(amount, 2)} + ${fmt(tax, 2)} = ${fmtMoney(total, currency, precision)}` },
+          ],
+          summary: `Adding ${fmt(rate, 2)}% tax to ${fmtMoney(amount, currency, precision)} adds ${fmtMoney(tax, currency, precision)} for a total of ${fmtMoney(total, currency, precision)}.`,
+          breakdownBar: amount > 0 ? [
+            { label: "Net Price", value: amount, color: "charcoal" },
+            { label: "Tax", value: tax, color: "yellow" },
+          ] : undefined,
+        };
+      }
+      // remove tax (inclusive -> exclusive)
+      const base = amount / (1 + rate / 100);
+      const tax = amount - base;
+      return {
+        primaryLabel: "Pre-Tax Base Amount",
+        primaryValue: fmtMoney(base, currency, precision),
+        secondaryMetrics: [
+          { label: "Tax extracted", value: fmtMoney(tax, currency, precision), highlight: true },
+          { label: "Inclusive total", value: fmtMoney(amount, currency, precision) },
+        ],
+        steps: [
+          { title: "Divide inclusive price by (1 + rate/100)", expression: `${fmt(amount, 2)} / (1 + ${fmt(rate / 100, 4)}) = ${fmtMoney(base, currency, precision)}` },
+          { title: "Subtract base to isolate tax", expression: `${fmt(amount, 2)} − ${fmt(base, 2)} = ${fmtMoney(tax, currency, precision)}` },
+        ],
+        summary: `A tax-inclusive price of ${fmtMoney(amount, currency, precision)} at ${fmt(rate, 2)}% contains ${fmtMoney(tax, currency, precision)} in tax (base: ${fmtMoney(base, currency, precision)}).`,
+        breakdownBar: amount > 0 ? [
+          { label: "Base Price", value: base, color: "charcoal" },
+          { label: "Tax", value: tax, color: "yellow" },
+        ] : undefined,
+      };
+    }
+
+    case "concrete-calculator": {
+      const unitSystem = values.unitSystem || "metric";
+      const length = num(values.length);
+      const width = num(values.width);
+      const depth = num(values.depth);
+      const wastePct = num(values.wastePercent, 10);
+      if ([length, width, depth].some((x) => Number.isNaN(x) || x <= 0)) {
+        return fail("Enter positive values for length, width, and thickness.");
+      }
+      if (Number.isNaN(wastePct) || wastePct < 0) return fail("Waste buffer cannot be negative.");
+      if (unitSystem === "metric") {
+        // length/width in meters, depth in centimeters
+        const depthM = depth / 100;
+        const netM3 = length * width * depthM;
+        const totalM3 = netM3 * (1 + wastePct / 100);
+        const totalYd3 = totalM3 / 0.764554857984;
+        const bags40kg = Math.ceil(totalM3 / 0.019);
+        return {
+          primaryLabel: "Total Concrete Volume (with waste)",
+          primaryValue: fmt(totalM3, precision),
+          primaryUnit: "m³",
+          secondaryMetrics: [
+            { label: "Net slab volume", value: `${fmt(netM3, precision)} m³` },
+            { label: "Cubic yards", value: `${fmt(totalYd3, precision)} yd³` },
+            { label: "Est. 40 kg bags", value: `${bags40kg} bags`, highlight: true },
+          ],
+          steps: [
+            { title: "Convert thickness to meters", expression: `${fmt(depth, 1)} cm / 100 = ${fmt(depthM, 3)} m` },
+            { title: "Calculate net volume", expression: `${fmt(length, 2)} × ${fmt(width, 2)} × ${fmt(depthM, 3)} = ${fmt(netM3, 3)} m³` },
+            { title: `Add ${fmt(wastePct, 0)}% waste buffer`, expression: `${fmt(netM3, 3)} × ${fmt(1 + wastePct / 100, 2)} = ${fmt(totalM3, precision)} m³` },
+          ],
+          summary: `For a ${fmt(length, 1)} m × ${fmt(width, 1)} m slab (${fmt(depth, 0)} cm thick) with ${fmt(wastePct, 0)}% waste, order about ${fmt(totalM3, precision)} m³ (~${bags40kg} × 40 kg bags).`,
+        };
+      }
+      // imperial: length/width in feet, depth in inches
+      const depthFt = depth / 12;
+      const netFt3 = length * width * depthFt;
+      const totalFt3 = netFt3 * (1 + wastePct / 100);
+      const totalYd3 = totalFt3 / 27;
+      const bags80lb = Math.ceil(totalFt3 / 0.6);
+      return {
+        primaryLabel: "Total Concrete Volume (with waste)",
+        primaryValue: fmt(totalYd3, precision),
+        primaryUnit: "yd³",
+        secondaryMetrics: [
+          { label: "Total cubic feet", value: `${fmt(totalFt3, precision)} ft³` },
+          { label: "Cubic meters", value: `${fmt(totalYd3 * 0.764555, precision)} m³` },
+          { label: "Est. 80 lb bags", value: `${bags80lb} bags`, highlight: true },
+        ],
+        steps: [
+          { title: "Convert thickness to feet", expression: `${fmt(depth, 1)} in / 12 = ${fmt(depthFt, 3)} ft` },
+          { title: "Calculate net cubic feet", expression: `${fmt(length, 2)} × ${fmt(width, 2)} × ${fmt(depthFt, 3)} = ${fmt(netFt3, 2)} ft³` },
+          { title: `Add ${fmt(wastePct, 0)}% waste & convert to yd³`, expression: `${fmt(totalFt3, 2)} / 27 = ${fmt(totalYd3, precision)} yd³` },
+        ],
+        summary: `For a ${fmt(length, 1)} ft × ${fmt(width, 1)} ft slab (${fmt(depth, 0)} in thick) with ${fmt(wastePct, 0)}% waste, order about ${fmt(totalYd3, precision)} yd³ (~${bags80lb} × 80 lb bags).`,
+      };
+    }
+
+    case "paint-calculator": {
+      const length = num(values.roomLength);
+      const width = num(values.roomWidth);
+      const height = num(values.wallHeight);
+      const doors = Math.max(0, Math.round(num(values.doors, 1)));
+      const windows = Math.max(0, Math.round(num(values.windows, 1)));
+      const coats = Math.max(1, Math.round(num(values.coats, 2)));
+      const coverage = num(values.coveragePerLiter, 10);
+      if ([length, width, height].some((x) => Number.isNaN(x) || x <= 0)) {
+        return fail("Enter positive room dimensions in meters.");
+      }
+      if (Number.isNaN(coverage) || coverage <= 0) return fail("Coverage rate must be greater than 0.");
+      const perimeter = 2 * (length + width);
+      const grossArea = perimeter * height;
+      const deductions = doors * 1.9 + windows * 1.4;
+      const netArea = Math.max(0, grossArea - deductions);
+      const totalPaintArea = netArea * coats;
+      const liters = totalPaintArea / coverage;
+      const gallons = liters * 0.264172;
+      return {
+        primaryLabel: "Estimated Paint Needed",
+        primaryValue: fmt(liters, precision),
+        primaryUnit: "liters",
+        secondaryMetrics: [
+          { label: "US gallons equiv.", value: `${fmt(gallons, 2)} gal` },
+          { label: "Net wall area (1 coat)", value: `${fmt(netArea, 1)} m²` },
+          { label: `Total area (${coats} coats)`, value: `${fmt(totalPaintArea, 1)} m²`, highlight: true },
+        ],
+        steps: [
+          { title: "Room perimeter", expression: `2 × (${fmt(length, 2)} + ${fmt(width, 2)}) = ${fmt(perimeter, 2)} m` },
+          { title: "Gross wall area minus openings", expression: `${fmt(grossArea, 2)} − (${doors}×1.9 + ${windows}×1.4) = ${fmt(netArea, 2)} m²` },
+          { title: `Multiply by ${coats} coat(s)`, expression: `${fmt(netArea, 2)} × ${coats} = ${fmt(totalPaintArea, 2)} m²` },
+          { title: "Divide by coverage rate", expression: `${fmt(totalPaintArea, 2)} / ${fmt(coverage, 1)} m²/L = ${fmt(liters, precision)} L` },
+        ],
+        summary: `Painting ${coats} coat(s) over ${fmt(netArea, 1)} m² of net wall area requires approximately ${fmt(liters, precision)} liters (${fmt(gallons, 2)} US gal).`,
+      };
+    }
+
+    case "flooring-calculator": {
+      const length = num(values.length);
+      const width = num(values.width);
+      const wastePct = num(values.wastePercent, 10);
+      const boxCoverage = num(values.boxCoverage, 2);
+      if ([length, width].some((x) => Number.isNaN(x) || x <= 0)) {
+        return fail("Enter positive room length and width.");
+      }
+      if (Number.isNaN(wastePct) || wastePct < 0) return fail("Waste percentage cannot be negative.");
+      if (Number.isNaN(boxCoverage) || boxCoverage <= 0) return fail("Coverage per box must be greater than 0.");
+      const baseArea = length * width;
+      const wasteArea = (baseArea * wastePct) / 100;
+      const totalArea = baseArea + wasteArea;
+      const boxes = Math.ceil(totalArea / boxCoverage);
+      return {
+        primaryLabel: "Total Flooring Needed (with waste)",
+        primaryValue: fmt(totalArea, precision),
+        primaryUnit: "sq units",
+        secondaryMetrics: [
+          { label: "Room base area", value: fmt(baseArea, precision) },
+          { label: `Waste allowance (${fmt(wastePct, 0)}%)`, value: fmt(wasteArea, precision) },
+          { label: "Boxes to buy (rounded up)", value: `${boxes} boxes`, highlight: true },
+        ],
+        steps: [
+          { title: "Calculate base area", expression: `${fmt(length, 2)} × ${fmt(width, 2)} = ${fmt(baseArea, precision)}` },
+          { title: `Add ${fmt(wastePct, 0)}% cutting waste`, expression: `${fmt(baseArea, 2)} × ${fmt(1 + wastePct / 100, 2)} = ${fmt(totalArea, precision)}` },
+          { title: "Divide by box coverage & round up", expression: `ceil(${fmt(totalArea, 2)} / ${fmt(boxCoverage, 2)}) = ${boxes} boxes` },
+        ],
+        summary: `A ${fmt(length, 1)} × ${fmt(width, 1)} space with ${fmt(wastePct, 0)}% waste needs ${fmt(totalArea, precision)} sq units (${boxes} boxes).`,
+      };
+    }
+
+    case "ohms-law-calculator": {
+      const v = num(values.voltage, NaN);
+      const i = num(values.current, NaN);
+      const r = num(values.resistance, NaN);
+      const hasV = !Number.isNaN(v);
+      const hasI = !Number.isNaN(i);
+      const hasR = !Number.isNaN(r);
+      const count = [hasV, hasI, hasR].filter(Boolean).length;
+      if (count < 2) {
+        return fail("Enter any two of Voltage (V), Current (I), or Resistance (R).");
+      }
+      let outV = v;
+      let outI = i;
+      let outR = r;
+      const steps: CalculationStep[] = [];
+      if (hasV && hasI && !hasR) {
+        if (i === 0) return fail("Current cannot be 0 when solving for Resistance.");
+        outR = v / i;
+        steps.push({ title: "Solve Resistance (R = V / I)", expression: `${fmt(v, 3)} V / ${fmt(i, 3)} A = ${fmt(outR, precision)} Ω` });
+      } else if (hasV && hasR && !hasI) {
+        if (r === 0) return fail("Resistance cannot be 0 when solving for Current.");
+        outI = v / r;
+        steps.push({ title: "Solve Current (I = V / R)", expression: `${fmt(v, 3)} V / ${fmt(r, 3)} Ω = ${fmt(outI, precision)} A` });
+      } else if (hasI && hasR && !hasV) {
+        outV = i * r;
+        steps.push({ title: "Solve Voltage (V = I × R)", expression: `${fmt(i, 3)} A × ${fmt(r, 3)} Ω = ${fmt(outV, precision)} V` });
+      } else {
+        steps.push({ title: "All three entered (using V & I for power)", expression: `V = ${fmt(v, 3)} V, I = ${fmt(i, 3)} A, R = ${fmt(r, 3)} Ω` });
+      }
+      const power = outV * outI;
+      steps.push({ title: "Calculate Electrical Power (P = V × I)", expression: `${fmt(outV, 3)} V × ${fmt(outI, 3)} A = ${fmt(power, precision)} W` });
+      return {
+        primaryLabel: "Electrical Power (P)",
+        primaryValue: fmt(power, precision),
+        primaryUnit: "W",
+        secondaryMetrics: [
+          { label: "Voltage (V)", value: `${fmt(outV, precision)} V` },
+          { label: "Current (I)", value: `${fmt(outI, precision)} A` },
+          { label: "Resistance (R)", value: `${fmt(outR, precision)} Ω`, highlight: true },
+        ],
+        steps,
+        summary: `V = ${fmt(outV, precision)} V, I = ${fmt(outI, precision)} A, R = ${fmt(outR, precision)} Ω, Power = ${fmt(power, precision)} W.`,
+      };
+    }
+
+    case "roi-calculator": {
+      const invested = num(values.invested);
+      const returned = num(values.returned);
+      const years = num(values.years, NaN);
+      if (Number.isNaN(invested) || invested <= 0) return fail("Enter an initial investment greater than 0.");
+      if (Number.isNaN(returned) || returned < 0) return fail("Final value returned cannot be negative.");
+      const profit = returned - invested;
+      const roiPct = (profit / invested) * 100;
+      const hasYears = !Number.isNaN(years) && years > 0;
+      const cagr = hasYears ? (Math.pow(returned / invested, 1 / years) - 1) * 100 : NaN;
+      return {
+        primaryLabel: "Return on Investment (ROI)",
+        primaryValue: `${roiPct >= 0 ? "+" : ""}${fmt(roiPct, precision)}%`,
+        secondaryMetrics: [
+          { label: "Net profit / loss", value: fmtMoney(profit, currency, precision), highlight: true },
+          { label: "Amount invested", value: fmtMoney(invested, currency, 0) },
+          { label: "Final value", value: fmtMoney(returned, currency, 0) },
+          ...(hasYears ? [{ label: "Annualized ROI (CAGR)", value: `${cagr >= 0 ? "+" : ""}${fmt(cagr, 2)}%` }] : []),
+        ],
+        steps: [
+          { title: "Compute net gain", expression: `${fmtMoney(returned, currency, 2)} − ${fmtMoney(invested, currency, 2)} = ${fmtMoney(profit, currency, 2)}` },
+          { title: "Divide by initial investment", expression: `${fmt(profit, 2)} / ${fmt(invested, 2)} = ${fmt(profit / invested, 4)}` },
+          { title: "Multiply by 100", expression: `${fmt(roiPct, precision)}%` },
+          ...(hasYears ? [{ title: "Annualized CAGR", expression: `(Final / Initial)^(1/${years}) − 1 = ${fmt(cagr, 2)}%` }] : []),
+        ],
+        summary: `A return of ${fmtMoney(returned, currency, 0)} on ${fmtMoney(invested, currency, 0)} yields ${roiPct >= 0 ? "+" : ""}${fmt(roiPct, precision)}% ROI (${fmtMoney(profit, currency, precision)} net).`,
+      };
+    }
+
+    case "body-fat-calculator": {
+      const gender = values.gender || "male";
+      const heightCm = num(values.heightCm);
+      const neckCm = num(values.neckCm);
+      const waistCm = num(values.waistCm);
+      const hipCm = num(values.hipCm, 95);
+      if ([heightCm, neckCm, waistCm].some((x) => Number.isNaN(x) || x <= 0)) {
+        return fail("Enter positive measurements in centimeters.");
+      }
+      let bf = 0;
+      if (gender === "male") {
+        if (waistCm <= neckCm) return fail("Waist measurement must be larger than neck measurement.");
+        bf =
+          495 /
+            (1.0324 - 0.19077 * Math.log10(waistCm - neckCm) + 0.15456 * Math.log10(heightCm)) -
+          450;
+      } else {
+        if (waistCm + hipCm <= neckCm) return fail("Waist + Hip must be larger than neck measurement.");
+        bf =
+          495 /
+            (1.29579 - 0.35004 * Math.log10(waistCm + hipCm - neckCm) + 0.221 * Math.log10(heightCm)) -
+          450;
+      }
+      bf = Math.max(2, Math.min(70, bf));
+      let category = "Fitness";
+      if (gender === "male") {
+        if (bf < 6) category = "Essential fat";
+        else if (bf < 14) category = "Athletes";
+        else if (bf < 18) category = "Fitness";
+        else if (bf < 25) category = "Average";
+        else category = "Above average";
+      } else {
+        if (bf < 14) category = "Essential fat";
+        else if (bf < 21) category = "Athletes";
+        else if (bf < 25) category = "Fitness";
+        else if (bf < 32) category = "Average";
+        else category = "Above average";
+      }
+      return {
+        primaryLabel: "Estimated Body Fat (US Navy)",
+        primaryValue: `${fmt(bf, 1)}%`,
+        secondaryMetrics: [
+          { label: "ACE reference band", value: category, highlight: true },
+          { label: "Estimated lean mass %", value: `${fmt(100 - bf, 1)}%` },
+        ],
+        steps: [
+          { title: "Method", expression: "U.S. Navy Circumference Formula (cm)" },
+          { title: "Apply logarithmic equation", expression: `Body Fat ≈ ${fmt(bf, 2)}%` },
+        ],
+        summary: `Estimated body fat is ${fmt(bf, 1)}% (${category} reference band; informational estimate only).`,
+        breakdownBar: [
+          { label: "Lean Mass", value: 100 - bf, color: "charcoal" },
+          { label: "Est. Body Fat", value: bf, color: "yellow" },
+        ],
+      };
+    }
+
+    case "working-days-calculator": {
+      const d1 = parseDateUTC(values.startDate);
+      const d2 = parseDateUTC(values.endDate);
+      const holidays = Math.max(0, Math.round(num(values.holidays, 0)));
+      if (!d1 || !d2) return fail("Select valid start and end dates.");
+      const baseDays = Math.abs(Math.round((d2.getTime() - d1.getTime()) / 86400000));
+      const rawWeekdays = countWeekdays(d1, d2) + (d2.getUTCDay() !== 0 && d2.getUTCDay() !== 6 ? 1 : 0);
+      const businessDays = Math.max(0, rawWeekdays - holidays);
+      const weekendDays = Math.max(0, baseDays + 1 - rawWeekdays);
+      return {
+        primaryLabel: "Working Days (excl. weekends & holidays)",
+        primaryValue: fmt(businessDays, 0),
+        primaryUnit: "days",
+        secondaryMetrics: [
+          { label: "Mon–Fri weekdays", value: fmt(rawWeekdays, 0) },
+          { label: "Holidays deducted", value: fmt(holidays, 0) },
+          { label: "Weekend days", value: fmt(weekendDays, 0) },
+          { label: "Est. work hours (8h/day)", value: `${fmt(businessDays * 8, 0)} hrs`, highlight: true },
+        ],
+        steps: [
+          { title: "Count inclusive calendar days", expression: `${baseDays + 1} total days` },
+          { title: "Remove Saturdays & Sundays", expression: `${rawWeekdays} Monday–Friday weekdays` },
+          { title: "Subtract public holidays", expression: `${rawWeekdays} − ${holidays} = ${businessDays} working days` },
+        ],
+        summary: `There are ${businessDays} working days (${businessDays * 8} hours at 8 hrs/day) in the selected range.`,
+      };
+    }
+
     default:
       return fail(`Calculator "${calculatorId}" is not registered yet.`);
   }

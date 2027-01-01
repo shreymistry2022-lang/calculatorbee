@@ -5,6 +5,7 @@ import { FINANCIAL_CALCULATORS } from "./financial";
 import { HEALTH_CALCULATORS } from "./health";
 import { CONVERSION_CALCULATORS } from "./conversion";
 import { EVERYDAY_CALCULATORS } from "./everyday";
+import { PHASE2_CALCULATORS } from "./phase2";
 
 export const ALL_CALCULATORS: CalculatorDefinition[] = [
   ...MATH_CALCULATORS,
@@ -13,6 +14,7 @@ export const ALL_CALCULATORS: CalculatorDefinition[] = [
   ...HEALTH_CALCULATORS,
   ...CONVERSION_CALCULATORS,
   ...EVERYDAY_CALCULATORS,
+  ...PHASE2_CALCULATORS,
 ];
 
 export function getCalculatorById(id: string): CalculatorDefinition | undefined {

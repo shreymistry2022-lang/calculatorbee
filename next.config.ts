@@ -52,6 +52,17 @@ const nextConfig: NextConfig = {
       { source: "/calculators/tip-calculator", destination: "/everyday/tip-calculator/", permanent: true },
       { source: "/calculators/gpa-calculator", destination: "/everyday/gpa-calculator/", permanent: true },
       { source: "/calculators/grade-calculator", destination: "/everyday/grade-calculator/", permanent: true },
+      // Phase 2 redirects
+      { source: "/calculators/mortgage-calculator", destination: "/financial/mortgage-calculator/", permanent: true },
+      { source: "/calculators/sip-calculator", destination: "/financial/sip-calculator/", permanent: true },
+      { source: "/calculators/gst-sales-tax-calculator", destination: "/financial/gst-sales-tax-calculator/", permanent: true },
+      { source: "/calculators/concrete-calculator", destination: "/construction/concrete-calculator/", permanent: true },
+      { source: "/calculators/paint-calculator", destination: "/construction/paint-calculator/", permanent: true },
+      { source: "/calculators/flooring-calculator", destination: "/construction/flooring-calculator/", permanent: true },
+      { source: "/calculators/ohms-law-calculator", destination: "/engineering/ohms-law-calculator/", permanent: true },
+      { source: "/calculators/roi-calculator", destination: "/business/roi-calculator/", permanent: true },
+      { source: "/calculators/body-fat-calculator", destination: "/health/body-fat-calculator/", permanent: true },
+      { source: "/calculators/working-days-calculator", destination: "/date-time/working-days-calculator/", permanent: true },
     ];
   },
 };
