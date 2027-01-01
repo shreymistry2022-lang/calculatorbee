@@ -12,7 +12,7 @@ export const siteConfig = {
   ).replace(/\/+$/, ""),
   /** Replace via NEXT_PUBLIC_CONTACT_EMAIL with your real email address */
   contactEmail:
-    process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@calculatorbee.online",
+    process.env.NEXT_PUBLIC_CONTACT_EMAIL || "support.shrey@gmail.com",
   lastUpdated: "2026-12-31",
   locale: "en_US",
   analytics: {
