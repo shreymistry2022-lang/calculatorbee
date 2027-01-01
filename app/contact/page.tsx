@@ -41,9 +41,6 @@ export default function ContactPage() {
                 {siteConfig.contactEmail}
               </a>
             </p>
-            <p className="mt-2 text-xs text-[#666666]">
-              Placeholder email configured via <code>NEXT_PUBLIC_CONTACT_EMAIL</code>.
-            </p>
           </div>
           <div className="retro-panel bg-[#FFF9EC] p-5 text-xs leading-relaxed text-[#3A3A3A]">
             <h3 className="font-extrabold uppercase tracking-wider text-[#252525]">
