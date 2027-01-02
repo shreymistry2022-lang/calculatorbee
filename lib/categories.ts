@@ -10,9 +10,9 @@ export const CATEGORIES: CategoryDefinition[] = [
     longDescription:
       "Explore practical financial calculators designed to help you estimate monthly loan payments, compare simple and compound interest, plan savings goals, and understand salary conversions. Every tool explains its formula, compounding assumptions, and rounding clearly.",
     icon: "Landmark",
-    seoTitle: "Financial Calculators – Loan, EMI, Interest & Savings Tools",
+    seoTitle: "Financial & Interest Calculators – Loan, EMI, SIP & Tax",
     metaDescription:
-      "Free online financial calculators for loans, EMI, simple interest, compound interest, savings growth, and salary estimates with clear formulas and examples.",
+      "Free online financial and interest calculators for loans, mortgages, EMI, simple and compound interest formulas, SIP returns, GST/VAT, and salary estimates.",
     accent: "yellow",
   },
   {
@@ -24,9 +24,9 @@ export const CATEGORIES: CategoryDefinition[] = [
     longDescription:
       "Fast, reliable math calculators for students, professionals, and everyday problem solving. Compute percentages, percentage increases and decreases, arithmetic means, ratios, fraction operations, sale discounts, and scientific expressions with step-by-step breakdowns.",
     icon: "Calculator",
-    seoTitle: "Math Calculators – Percentage, Average, Ratio & Fraction Tools",
+    seoTitle: "Math Calculator Online – Free Percentage, Ratio & Fraction",
     metaDescription:
-      "Use free online math calculators for percentages, averages, ratios, fractions, discounts, and scientific math. Includes worked examples and step-by-step logic.",
+      "Free online math calculators for percentages, percent change, weighted averages, ratios, fractions to percent, discounts, and scientific calculations.",
     accent: "pink",
   },
   {

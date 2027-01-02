@@ -68,9 +68,14 @@ export const DATE_TIME_CALCULATORS: CalculatorDefinition[] = [
     category: "date-time",
     description: "Find the exact span between any two dates in years, months, days, weeks, and weekdays.",
     icon: "CalendarRange",
-    keywords: ["date difference calculator", "date duration calculator", "time between dates"],
-    seoTitle: "Date Difference Calculator – Years, Months, Weeks & Days",
-    metaDescription: "Calculate the exact calendar difference between two dates in years, months, days, weeks, approximate hours, and weekdays (Mon–Fri).",
+    keywords: [
+      "date difference calculator",
+      "time between dates calculator",
+      "date duration calculator",
+      "time between dates",
+    ],
+    seoTitle: "Date Difference & Time Between Dates Calculator",
+    metaDescription: "Free time between dates calculator to find exact years, months, days, weeks, approximate hours, and Monday–Friday weekdays between any two calendar dates.",
     popular: true,
     fields: [
       { key: "startDate", label: "Start date", type: "date", defaultValue: "2026-01-01" },
